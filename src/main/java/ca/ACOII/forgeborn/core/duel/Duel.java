@@ -3,6 +3,7 @@ package ca.ACOII.forgeborn.core.duel;
 import ca.ACOII.forgeborn.core.model.Skill;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 public class Duel {
@@ -48,8 +49,15 @@ public class Duel {
         return skillLibrary.stream().filter(new Predicate<Skill>() {
             @Override
             public boolean test(Skill skill) {
-                return getCurrentDuelist().getLoadout().contains(skill.id()) || skill.isBasic();
+                return hasSkill(getCurrentDuelist().getLoadout(), skill.id()) || skill.isBasic();
             }
         }).toList();
+    }
+
+    private boolean hasSkill(List<Skill> container, String id) {
+        for (Skill s : container) {
+            if (Objects.equals(s.id(), id)) return true;
+        }
+        return false;
     }
 }

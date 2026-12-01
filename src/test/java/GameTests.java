@@ -5,11 +5,13 @@ import ca.ACOII.forgeborn.core.model.Part;
 import ca.ACOII.forgeborn.core.model.Skill;
 import ca.ACOII.forgeborn.core.runtime.Calculator;
 import ca.ACOII.forgeborn.core.runtime.ConstructState;
+import ca.ACOII.forgeborn.core.schedule.RunState;
 import ca.ACOII.forgeborn.load.DefinitionLoader;
 import ca.ACOII.forgeborn.load.Definitions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import java.sql.Array;
 import java.util.ArrayList;
@@ -18,8 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Predicate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GameTests {
     public static Definitions def;
@@ -111,5 +112,48 @@ public class GameTests {
         String winner = (playerDuelist.getHull() > 0 ? playerFrame.name() : oppFrame.name());
         System.out.println("WINNER: " + winner);
         assertEquals(playerFrame.name(), winner);
+    }
+
+    @Test
+    public void test_fullCalendarCompletion() {
+        List<Frame> frames = def.frameList;
+        Frame base = frames.getFirst();
+        ConstructState construct = new ConstructState(base);
+
+        RunState run = RunState.start(construct, 6, 1);
+
+        for (int i = 0; i < 5; i++) {
+            run = run.advance(run);
+            assertFalse(run.isComplete());
+        }
+
+        assertEquals(5, run.getCurrentTurn());
+
+        run = run.advance(run);
+        assertTrue(run.isComplete());
+        assertEquals(6, run.getCurrentTurn());
+    }
+
+    @Test
+    public void test_advanceCompletedCalendar() {
+        assertThrows(IllegalStateException.class, new Executable() {
+            @Override
+            public void execute() throws Throwable {
+                List<Frame> frames = def.frameList;
+                Frame base = frames.getFirst();
+                ConstructState construct = new ConstructState(base);
+
+                RunState run = RunState.start(construct, 6, 1);
+
+                for (int i = 0; i < 5; i++) {
+                    run = run.advance(run);
+                    assertFalse(run.isComplete());
+                }
+
+                run = run.advance(run);
+
+                run.advance(run);
+            }
+        });
     }
 }

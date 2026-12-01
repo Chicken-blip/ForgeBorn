@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "id": "Tier 0",
+    "requiredFame": 0,
+    "tierPartsIds": ["test_arm"]
+  }
+]
