@@ -6,6 +6,7 @@ import ca.ACOII.forgeborn.core.model.Skill;
 import ca.ACOII.forgeborn.core.runtime.Calculator;
 import ca.ACOII.forgeborn.core.runtime.ConstructState;
 import ca.ACOII.forgeborn.core.schedule.RunState;
+import ca.ACOII.forgeborn.core.schedule.TrainAction;
 import ca.ACOII.forgeborn.load.DefinitionLoader;
 import ca.ACOII.forgeborn.load.Definitions;
 import org.junit.jupiter.api.BeforeAll;
@@ -72,7 +73,7 @@ public class GameTests {
 
         int oldStat = construct.getBaseStat("power");
         int oldWear = construct.getWear();
-        construct.trainStat("power", 5);
+        assertTrue(construct.trainStat("power", 5));
         assertEquals(oldStat + 5, construct.getBaseStat("power"));
         System.out.println(oldWear + " -> " + construct.getWear());
         assertTrue(oldWear < construct.getWear());
@@ -86,7 +87,7 @@ public class GameTests {
         Frame oppFrame = frames.getLast();
 
         ConstructState player = new ConstructState(playerFrame);
-        player.fitPart(def.findPart("test_arm"));
+        assertTrue(player.fitPart(def.findPart("test_arm")));
         player.learnSkill("powered_strike");
         ConstructState opponent = new ConstructState(oppFrame);
         opponent.learnSkill("jab");
@@ -136,24 +137,37 @@ public class GameTests {
 
     @Test
     public void test_advanceCompletedCalendar() {
-        assertThrows(IllegalStateException.class, new Executable() {
-            @Override
-            public void execute() throws Throwable {
-                List<Frame> frames = def.frameList;
-                Frame base = frames.getFirst();
-                ConstructState construct = new ConstructState(base);
+        assertThrows(IllegalStateException.class, () -> {
+            List<Frame> frames = def.frameList;
+            Frame base = frames.getFirst();
+            ConstructState construct = new ConstructState(base);
 
-                RunState run = RunState.start(construct, 6, 1);
+            RunState run = RunState.start(construct, 6, 1);
 
-                for (int i = 0; i < 5; i++) {
-                    run = run.advance(run);
-                    assertFalse(run.isComplete());
-                }
-
+            for (int i = 0; i < 5; i++) {
                 run = run.advance(run);
-
-                run.advance(run);
+                assertFalse(run.isComplete());
             }
+
+            run = run.advance(run);
+
+            run.advance(run);
         });
+    }
+
+    @Test
+    public void test_trainAction() {
+        List<Frame> frames = def.frameList;
+        Frame base = frames.getFirst();
+        ConstructState construct = new ConstructState(base);
+
+        int oldPowerVal = construct.getBaseStat("power");
+        int oldSpeedVal = construct.getBaseStat("speed");
+
+        construct = new TrainAction("speed", 15).apply(construct);
+
+        assertNotEquals(oldSpeedVal, construct.getBaseStat("speed"));
+        assertEquals(oldPowerVal, construct.getBaseStat("power"));
+        assertNotEquals(0, construct.getWear());
     }
 }

@@ -21,6 +21,12 @@ public class ConstructState {
         }
         wear = 0;
     }
+    public ConstructState(ConstructState base) {
+        learnedSkillIds = new ArrayList<>(base.getLearnedSkillIds());
+        fittedParts = new ArrayList<>(base.getFittedParts());
+        stats = new HashMap<>(base.getStats());
+        wear = base.getWear();
+    }
     public void addWear(int damage) {
         wear = Math.min(wear + damage, maxWear);
     }
