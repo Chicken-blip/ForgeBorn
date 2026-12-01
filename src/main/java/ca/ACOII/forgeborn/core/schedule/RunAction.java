@@ -3,5 +3,6 @@ package ca.ACOII.forgeborn.core.schedule;
 import ca.ACOII.forgeborn.core.runtime.ConstructState;
 
 public interface RunAction {
-    public ConstructState apply(ConstructState construct);
+    Action action();
+    ConstructState apply(ConstructState construct);
 }

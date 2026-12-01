@@ -5,6 +5,8 @@ import ca.ACOII.forgeborn.core.model.Part;
 import ca.ACOII.forgeborn.core.model.Skill;
 import ca.ACOII.forgeborn.core.runtime.Calculator;
 import ca.ACOII.forgeborn.core.runtime.ConstructState;
+import ca.ACOII.forgeborn.core.schedule.RunAction;
+import ca.ACOII.forgeborn.core.schedule.RunLoop;
 import ca.ACOII.forgeborn.core.schedule.RunState;
 import ca.ACOII.forgeborn.core.schedule.TrainAction;
 import ca.ACOII.forgeborn.load.DefinitionLoader;
@@ -170,4 +172,33 @@ public class GameTests {
         assertEquals(oldPowerVal, construct.getBaseStat("power"));
         assertNotEquals(0, construct.getWear());
     }
+
+    @Test
+    public void test_schedulingTrainOnly() {
+        List<Frame> frames = def.frameList;
+        Frame base = frames.getFirst();
+        ConstructState construct = new ConstructState(base);
+
+        List<RunAction> actions = new ArrayList<>();
+        actions.add(new TrainAction("power", 5));
+        actions.add(new TrainAction("speed", 15));
+        actions.add(new TrainAction("power", 10));
+
+        RunState state = new RunState(construct, 3, 1);
+        int oldPower = state.getConstruct().getBaseStat("power");
+        int oldSpeed = state.getConstruct().getBaseStat("speed");
+        int oldEndurance = state.getConstruct().getBaseStat("endurance");
+
+        assertFalse(state.isComplete());
+        state = RunLoop.createRun(state, actions);
+
+        assertTrue(state.isComplete());
+        assertNotEquals(oldPower, state.getConstruct().getBaseStat("power"));
+        assertNotEquals(oldSpeed, state.getConstruct().getBaseStat("speed"));
+        assertEquals(oldEndurance, state.getConstruct().getBaseStat("endurance"));
+        assertNotEquals(0, state.getConstruct().getWear());
+
+    }
+
+
 }

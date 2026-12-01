@@ -22,6 +22,12 @@ public class RunState {
         this.actionsPerTurn = actionsPerTurn;
     }
 
+    public RunState(RunState runState) {
+        this(runState.construct, runState.getTotalTurns(), runState.getActionsPerTurn());
+        currentTurn = runState.getCurrentTurn();
+        complete = runState.isComplete();
+    }
+
     public static RunState start(ConstructState construct, int totalTurns, int actionsPerTurn) {
         return new RunState(construct, totalTurns, actionsPerTurn);
     }
